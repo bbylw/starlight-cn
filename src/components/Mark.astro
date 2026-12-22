@@ -1,0 +1,25 @@
+---
+interface Props {
+  class?: string;
+  size?: number;
+  title?: string;
+}
+const { class: className, size = 28, title } = Astro.props;
+---
+
+<svg
+  class:list={['mark', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 40 40"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+>
+  <rect class="mark__bg" width="40" height="40" rx="3.5"></rect>
+  <path
+    class="mark__star"
+    d="M20 7.2c.85 7.25 4.4 10.8 11.65 12.8-7.25 2.1-10.8 5.65-11.65 12.8-.85-7.15-4.4-10.7-11.65-12.8C15.6 18 19.15 14.45 20 7.2Z"></path>
+  <circle class="mark__dot" cx="29.7" cy="10.1" r="2.05"></circle>
+</svg>

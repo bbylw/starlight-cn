@@ -1,0 +1,68 @@
+---
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+
+interface Props {
+	config: SidebarConfig;
+}
+
+type Badge = { text: string; variant?: string; class?: string };
+type SidebarConfigItem =
+	| { label: string; link: string; badge?: Badge; attrs?: Record<string, string> }
+	| { label: string; items: SidebarConfig; collapsed?: boolean; badge?: Badge };
+type SidebarConfig = SidebarConfigItem[];
+type SidebarEntry = {
+	type: 'link';
+	label: string;
+	href: string;
+	isCurrent: boolean;
+	badge?: Badge | undefined;
+	attrs: Record<string, string>;
+} | {
+	type: 'group';
+	label: string;
+	entries: SidebarEntry[];
+	collapsed?: boolean | undefined;
+	badge?: Badge | undefined;
+};
+
+const { config } = Astro.props;
+
+function makeEntries(items: SidebarConfig): SidebarEntry[] {
+	return items.map((item) => {
+		if ('link' in item) {
+			return {
+				type: 'link',
+				label: item.label,
+				// Empty hrefs are used to represent internal links that do not exist in the Starlight
+				// docs. Using a non-existing anchor link like `#_` will not trigger a page reload or any
+				// scrolling.
+				href: item.link.length > 0 ? item.link : '#_',
+				isCurrent: false,
+				badge: item.badge,
+				attrs: item.attrs ?? {},
+			};
+		}
+
+		return {
+			type: 'group',
+			label: item.label,
+			entries: makeEntries(item.items),
+			collapsed: item.collapsed,
+			badge: item.badge,
+		};
+	});
+}
+---
+
+<div class="sidebar-preview not-content">{/* @ts-expect-error Starlight internal sidebar entry shape */}
+<SidebarSublist sublist={makeEntries(config)} /></div>
+
+<style>
+	.sidebar-preview {
+		background-color: var(--sl-color-bg-sidebar);
+		border: 1px solid var(--sl-color-gray-5);
+		padding: 1rem var(--sl-sidebar-pad-x);
+		/* Matches `var(--sl-sidebar-width)`, but hardcoded to avoid being overridden when printing the page. */
+		max-width: 18.75rem;
+	}
+</style>

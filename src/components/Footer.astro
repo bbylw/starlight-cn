@@ -1,0 +1,41 @@
+---
+import Mark from './Mark.astro';
+
+const { pagination } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+---
+
+<div class="doc-footer" data-pagefind-ignore>
+  {
+    (prev || next) && (
+      <nav class="doc-pager" aria-label="文档翻页">
+        {prev ? (
+          <a class="doc-pager__link" href={prev.href} rel="prev">
+            <span class="doc-pager__label">上一篇</span>
+            <span class="doc-pager__title">{prev.label}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a class="doc-pager__link doc-pager__link--next" href={next.href} rel="next">
+            <span class="doc-pager__label">下一篇</span>
+            <span class="doc-pager__title">{next.label}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+  <div class="doc-footer__base">
+    <div class="doc-footer__brand">
+      <Mark size={22} />
+      <span class="doc-footer__word">Starlight</span>
+      <span class="doc-footer__tagline">让文档，自带星光。</span>
+    </div>
+    <div class="doc-footer__meta">
+      <a href="/">首页</a>
+      <a href="https://github.com/withastro/starlight" rel="noopener">GitHub</a>
+      <span>MIT License</span>
+    </div>
+  </div>
+</div>
